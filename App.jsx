@@ -8,11 +8,14 @@ import { FlatListDemo } from "./components/FlatListDemo";
 import { Text, View, StyleSheet, Pressable, TextInput } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { useState } from "react";
-import { DemoOneComponent } from "./components/DemoOneComponent";
+// import { DemoOneComponent } from "./components/DemoOneComponent";
 import { TransactionComponent } from "./components/TransactionComponent";
 import { MOCK_20_MUTATIONS } from "./sandBox";
 // import { Sesi2Demo2Component } from "./components/Sesi2Demo2Component"
 import { StatusBar } from "expo-status-bar";
+import { Demo2SesiComponent } from "./components/Demo2Sesi1Component";
+import { BalancedCard } from "./components/molecules/BalancedCardComponent";
+import { TransactionListComponent } from "./components/TransactionListComponent";
 
 
 export default function App() {
@@ -33,10 +36,12 @@ export default function App() {
       <SafeAreaProvider>
         <SafeAreaView>
         <StatusBar
-          showHideTransition={statusBarTransition}
-          hidden={hidden}
+             style="dark"
         />
-          <DemoOneComponent dataDummy={dataDummy}/>
+          {/* <DemoOneComponent dataDummy={dataDummy}/> */}
+          <BalancedCard dataDummy={dataDummy}/>
+          <TransactionListComponent dataDummy={MOCK_20_MUTATIONS}/>
+          {/* <Demo2SesiComponent/> */}
           {/* <TransactionComponent dataTransaction={dataMock}/> */}
           {/* <Sesi2Demo2Component style={{ }}/> */}
         </SafeAreaView>

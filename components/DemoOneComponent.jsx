@@ -1,4 +1,8 @@
-import { StyleSheet, View, Text, Image } from "react-native"
+import { useEffect, useState, useRef } from "react";
+import { StyleSheet, View, Text, Image, ActivityIndicator, Pressable, AppState, Platform, useWindowDimensions } from "react-native"
+import { styles } from "../theme/stylingGlobal";
+import { handleShadow } from "../theme/shadow"
+
 
 function currency (inputNumber) {
     return Intl.NumberFormat("id-ID", {
@@ -19,75 +23,125 @@ function currency (inputNumber) {
  * - Pasang warna teks langsung pada `styles.eyebrow` ("#f06634") dan `styles.amount` ("#ffffff") karena React Native TIDAK punya CSS cascade!
  */
 
+const handleDimensionScreen = (dataWidthDimensionDwevice) => {
+    // return Math.max(220, Math.min(Math.round(screenWidth - 64), 340));
+    const batasAtas =  Math.min(
+        Math.round(dataWidthDimensionDwevice - 64), 
+        340
+    )
+
+    const finalWidth = Math.max(220, batasAtas)
+
+    console.log(finalWidth, "==> value width")
+    return finalWidth
+}   
+
 export function DemoOneComponent({ dataDummy }) {
+    const [isLoading, setIsLoading] = useState(true)
+    const [isMask, setIsMask] = useState(true)
+    const dimensionDevice = useWindowDimensions()
+    console.log(dimensionDevice.width)
+
+
+    console.log(Platform.OS)
+
+    const appState = useRef(AppState.currentState);
+    const [appStateVisible, setAppStateVisible] = useState(appState.current);
+
+    useEffect(() => {
+        const timerLoading = setTimeout(() => {
+            console.log("Jo Terpanggil")
+            setIsLoading(false)
+        }, 3000)
+
+        return () => clearTimeout(timerLoading)
+    }, [])
+
+    useEffect(() => {
+        const appState = AppState.addEventListener("change", nextAppState => {
+            console.log(nextAppState, "==> MAS ALDI TANPA PEMANIS BUATAN")
+            if (appState.current?.match(/inactive|background/) && nextAppState === 'active') {
+                console.log('App has come to the foreground!');
+            }
+
+            appState.current = nextAppState;
+            setAppStateVisible(appState.current);
+            console.log('AppState', appState.current);
+        })
+        
+        return () => {
+            appState.remove();
+        };
+    }, [])
+
+    const handleOnPres = () => {
+        // console.log("Jo Tertekan")
+        setIsMask(!isMask)
+    }
     // console.log(props, "==> INI APA")
     return(
+            <>
 
-            <View style={styles.card}>
-                <View>
-                    <Text style={styles.textHeader}>Giro Operasional</Text>
-                    <Text>{dataDummy.namePt}</Text>
-                    <Text>{currency(dataDummy.amountPt)}</Text>
-                </View>
-                <Image
-                    style={styles.imageProfile}
-                    source={{
-                        uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEj8yt69X00YnC7dAu41Z0yfZ-T_aGbS00O3bAUzx3i-4xluwn0jb9xPk&s=10'
-                    }}
-                />
+                {
+                    isLoading ? <ActivityIndicator/> : (
+                        <View style={{ alignItems: "center"}}>
 
-            </View>        
+                            <View style={
+                                [
+                                    styles.card,
+                                    handleShadow,
+                                    {
+                                        width: handleDimensionScreen(dimensionDevice.width),
+                                        // marginHorizontal: "auto"
+                                    }
+                                ]
+                            } >
+                                <View style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", }}>
+                                    <View>
+                                        <Text style={styles.textHeader}>Giro Operasional</Text>
+                                        <Text style={styles.textParagraph}>{dataDummy.namePt}</Text>
+                                        <Text style={styles.textParagraph}>
+                                            {
+                                                isMask ? (
+                                                    "Rp *******"
+                                                ) : (
+                                                    currency(dataDummy.amountPt)
+                                                )
+                                            }
+                                        </Text>
+                                    </View>
+                                    <Image
+                                        style={styles.imageProfile}
+                                        source={{
+                                            uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEj8yt69X00YnC7dAu41Z0yfZ-T_aGbS00O3bAUzx3i-4xluwn0jb9xPk&s=10'
+                                        }}
+                                    />
+                                </View>
+
+                                <View>
+
+                                        <Pressable onPress={handleOnPres} style={{ borderWidth: 1, borderRadius: 40, backgroundColor: "#f06634", alignItems: "center" }}>
+                                            <Text>
+                                                {
+                                                    isMask ? (
+                                                        "Show Saldo"
+                                                    ) : (
+                                                        "Hide Saldo"
+                                                    )
+                                                }
+                                            </Text>
+                                        </Pressable>
+                                </View>
+                            </View>
+
+
+                        </View>
+
+
+                    )
+                }
+                        
+            </>
 
     )
 }
-
-
-const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-        backgroundColor: "#f8fafc",
-        padding: 16,
-        gap: 14
-    },
-    headerProfile: {
-        display: "flex",
-        flexDirection: "row"
-    },
-    imageProfile: {
-        height:40,
-        width: 40,
-        borderRadius: 100
-    },
-    card: {
-        backgroundColor: "#e2e8f0",
-        borderRadius: 12,
-        padding: 16,
-        marginHorizontal: 20,
-        display: "flex",
-        flexDirection: "row",
-        justifyContent: "space-between"
-    },
-    textHeader: {
-        fontSize: 20
-    },
-    eyebrow: {
-        fontSize: 12,
-        fontWeight: "700",
-        color: "#334155",
-    },
-    holder: {
-        color: "#e2e8f0",
-        fontSize: 14,
-        fontWeight: "600",
-        marginTop: 4,
-    },
-    accountNo: {
-        color: "#94a3b8",
-        fontSize: 12,
-    },
-    amount: {
-        fontSize: 26,
-        fontWeight: "800",
-        marginTop: 10,
-    },
-});
